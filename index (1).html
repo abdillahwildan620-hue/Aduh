@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SYSTEM ERROR - WARNING</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: black;
+            color: #00ff00;
+            font-family: 'Courier New', monospace;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        #screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 9999;
+            background: black;
+            display: none;
+        }
+
+        .terminal {
+            padding: 20px;
+            font-size: 18px;
+            line-height: 1.8;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 12px;
+            height: 20px;
+            background: #00ff00;
+            animation: blink 0.5s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        .warning {
+            color: red;
+            font-size: 24px;
+            text-align: center;
+            margin: 50px 0;
+            animation: flash 0.3s infinite;
+        }
+
+        @keyframes flash {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.3; }
+        }
+
+        .matrix {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .skull {
+            font-size: 100px;
+            text-align: center;
+            display: none;
+        }
+
+        .scan-line {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: rgba(0, 255, 0, 0.3);
+            animation: scan 3s linear infinite;
+            z-index: 9998;
+        }
+
+        @keyframes scan {
+            0% { top: 0; }
+            100% { top: 100%; }
+        }
+
+        #click-trigger {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 9997;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <!-- Halaman Biasa (Sebelum Di-klik) -->
+    <div id="normal-page" style="padding: 50px; text-align: center;">
+        <h1 style="color: #333; margin-bottom: 20px;">Klik Di Mana Saja 🔴</h1>
+        <p style="color: #666;">(Ini hanya prank，朋友之间开玩笑而已)</p>
+    </div>
+
+    <!-- Halaman "Dihack" -->
+    <div id="screen">
+        <canvas id="matrix" class="matrix"></canvas>
+        <div class="scan-line"></div>
+        
+        <div class="terminal">
+            <div id="output"></div>
+        </div>
+
+        <div class="skull" id="skull">
+            💀
+        </div>
+
+        <div class="warning" id="warning" style="display: none;">
+            ⚠️ SYSTEM COMPROMISED ⚠️<br>
+            <span style="font-size: 16px;">YOUR COMPUTER HAS BEEN HACKED!</span>
+        </div>
+    </div>
+
+    <div id="click-trigger"></div>
+
+    <script>
+        // Efek Matrix
+        const canvas = document.getElementById('matrix');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*()';
+        const fontSize = 14;
+        const columns = canvas.width / fontSize;
+        const drops = [];
+
+        for (let i = 0; i < columns; i++) {
+            drops[i] = 1;
+        }
+
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#0F0';
+            ctx.font = fontSize + 'px Courier New';
+
+            for (let i = 0; i < drops.length; i++) {
+                const text = chars.charAt(Math.floor(Math.random() * chars.length));
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+
+        setInterval(drawMatrix, 33);
+
+        // Script Prank
+        const output = document.getElementById('output');
+        const screen = document.getElementById('screen');
+        const warning = document.getElementById('warning');
+        const skull = document.getElementById('skull');
+
+        const messages = [
+            "> Connecting to target system...",
+            "> Bypassing firewall...",
+            "> Access granted...",
+            "> Downloading data...",
+            "> 0%...15%...45%...89%...",
+            "> Uploading virus.exe...",
+            "> SYSTEM CRITICAL ERROR!",
+            "> All files encrypted!",
+            "> Contacting hacker server...",
+            "> IP Address: 192.168.1." + Math.floor(Math.random() * 255),
+            "> Location detected: INDONESIA",
+            "> Bank accounts found: 3",
+            "> Passwords compromised: ALL",
+            "> Sending data to dark web...",
+            "> HACK COMPLETE!"
+        ];
+
+        let delay = 0;
+
+        document.getElementById('click-trigger').addEventListener('click', function() {
+            document.getElementById('normal-page').style.display = 'none';
+            screen.style.display = 'block';
+            
+            // Mainkan suara beep (opsional)
+            playBeep();
+
+            messages.forEach((msg, index) => {
+                setTimeout(() => {
+                    output.innerHTML += msg + '<br>';
+                    window.scrollTo(0, document.body.scrollHeight);
+                    
+                    if (index === messages.length - 1) {
+                        showFinalScare();
+                    }
+                }, delay);
+                delay += Math.random() * 800 + 300;
+            });
+        });
+
+        function showFinalScare() {
+            setTimeout(() => {
+                output.style.display = 'none';
+                warning.style.display = 'block';
+                skull.style.display = 'block';
+                
+                // Efek getaran
+                document.body.style.animation = 'shake 0.5s infinite';
+                
+                // Suara bip keras (optional - bisa dihapus)
+                for (let i = 0; i < 3; i++) {
+                    setTimeout(() => playBeep(), i * 200);
+                }
+            }, 1000);
+        }
+
+        // CSS Shake
+        const style = document.createElement('style');
+        style.innerHTML = `
+            @keyframes shake {
+                0% { transform: translate(1px, 1px) rotate(0deg); }
+                10% { transform: translate(-1px, -2px) rotate(-1deg); }
+                20% { transform: translate(-3px, 0px) rotate(1deg); }
+                30% { transform: translate(3px, 2px) rotate(0deg); }
+                40% { transform: translate(1px, -1px) rotate(1deg); }
+                50% { transform: translate(-1px, 2px) rotate(-1deg); }
+                60% { transform: translate(-3px, 1px) rotate(0deg); }
+                70% { transform: translate(3px, 1px) rotate(-1deg); }
+                80% { transform: translate(-1px, -1px) rotate(1deg); }
+                90% { transform: translate(1px, 2px) rotate(0deg); }
+                100% { transform: translate(1px, -2px) rotate(-1deg); }
+            }
+        `;
+        document.head.appendChild(style);
+
+        function playBeep() {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                
+                oscillator.type = 'square';
+                oscillator.frequency.value = 800;
+                gainNode.gain.value = 0.1;
+                
+                oscillator.start();
+                setTimeout(() => oscillator.stop(), 100);
+            } catch (e) {}
+        }
+
+        // Jika mau otomatis (setelah 5 detik)
+        // setTimeout(() => {
+        //     document.getElementById('click-trigger').click();
+        // }, 5000);
+    </script>
+</body>
+</html>
